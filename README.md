@@ -9,5 +9,10 @@ Travelers will create a trip, invite friends, arrange activities around fixed ra
 - [Proposal and acceptance criteria](docs/proposal.md)
 - [Architecture and security](docs/architecture.md)
 - [Development roadmap](docs/roadmap.md)
+- [Contribution and grading evidence workflow](docs/contribution-workflow.md)
+- [Detailed handoff for Rohan](docs/handoff/rohan.md)
+- [Detailed handoff for Jani](docs/handoff/jani.md)
+- [Undergraduate rubric and submission evidence](docs/evidence/rubric-index.md)
+- [AI usage log](AI_Usage_Log.md)
 
-The app is at the proposal milestone. The Android project, Firebase configuration, and test fixtures are scheduled for the build phase. Store secrets outside Git. Use GitHub issues and pull requests to link decisions, implementation, and reproducible verification. Maintain an `AI_Usage_Log.md` during development using actual tool use and verification records.
+Track implementation in the [issue board](https://github.com/ReddyR1105/circuitside/issues). Each student works from their own GitHub account and links commits, PR reviews, and test results. Keep credentials and private demo data outside the public repository.
