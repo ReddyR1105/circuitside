@@ -9,6 +9,7 @@ Travelers will create a trip, invite friends, arrange activities around fixed ra
 - [Proposal and acceptance criteria](docs/proposal.md)
 - [Architecture and security](docs/architecture.md)
 - [Development roadmap](docs/roadmap.md)
+- [Run and verify the Android client](docs/android-client.md)
 - [Contribution and grading evidence workflow](docs/contribution-workflow.md)
 - [Detailed handoff for Rohan](docs/handoff/rohan.md)
 - [Detailed handoff for Jani](docs/handoff/jani.md)
