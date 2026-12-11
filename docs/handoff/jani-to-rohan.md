@@ -4,7 +4,7 @@ Published [full setup, final test results and recording script](https://github.c
 
 Published coordination: [Issue #1 contract and demo details](https://github.com/ReddyR1105/circuitside/issues/1#issuecomment-7629793613).
 
-Published branch: [`jani/1-firebase-contract`](https://github.com/ReddyR1105/circuitside/tree/jani/1-firebase-contract). First [implementation commit](https://github.com/ReddyR1105/circuitside/commit/d94363fa14ed9b806bc32fad62d7d50af6ed8e0a) is verified author-linked to het1406, with git author Het Jani and GitHub noreply email. Attribution is resolved. PR/review link follows publication in the evidence ledger.
+Published branch: [`jani/1-firebase-contract`](https://github.com/ReddyR1105/circuitside/tree/jani/1-firebase-contract). First [implementation commit](https://github.com/ReddyR1105/circuitside/commit/d94363fa14ed9b806bc32fad62d7d50af6ed8e0a) is verified author-linked to het1406, with git author Het Jani and GitHub noreply email. Attribution is resolved. [PR #10](https://github.com/ReddyR1105/circuitside/pull/10) is open and your review is requested.
 
 Review [contract](../firebase/contract.md), [setup](../firebase/setup.md), [evidence](../evidence/jani.md), and [7:20 recording script](jani-recording.md). Six callable operations preserve the current Flutter adapter interface. Member read rules protect aggregate and nested records; callable transactions handle shared mutations and operation receipts; Storage uses current Firestore membership. The demo seed generates private local passwords and one-use codes.
 
@@ -19,3 +19,5 @@ Live verification outstanding: production Auth/Firestore/Functions/Storage deplo
 Follow-up: added installation-ID metadata to the Android manifest to match existing register/onRegistered calls. XML parsed; please run the connected Android build. [Service checks](../firebase/service-verification.md) now specify all eight services. Jani clarified that the two required team topic questions are separate from each presenter’s lifecycle answer; keep exact LMS prompts and timezone pending.
 
 Latest reproduction: 13 unit/fixture and 16 reported emulator tests pass; seed reran. Both Android emulators booted, but local Flutter/Dart is too old and disk space is under 1 GiB. Please build from the PR head using [exact build instructions and 90-second script](jani-short-demo.md), return APK plus SHA-256, and pair on installation and the two-screen walkthrough. This is a build coordination request, not a claim that pairing occurred.
+
+[Publication handoff sent in Issue #1](https://github.com/ReddyR1105/circuitside/issues/1#issuecomment-7638859293). Awaiting Rohan’s build/review/pairing response.

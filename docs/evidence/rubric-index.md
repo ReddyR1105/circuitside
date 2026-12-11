@@ -10,7 +10,7 @@ Link only evidence that exists. An open item below means it still needs verifica
 
 | Criterion | Points | Evidence to link | Status |
 | --- | ---: | --- | --- |
-| Engagement and Collaboration | 10 | [Author-linked commits and tests](rohan.md), [PR #9](https://github.com/ReddyR1105/circuitside/pull/9), and [task issues](https://github.com/ReddyR1105/circuitside/issues) | Rohan attribution verified. Jani attribution verified; reciprocal reviews open. |
+| Engagement and Collaboration | 10 | [Author-linked commits and tests](rohan.md), [PR #9](https://github.com/ReddyR1105/circuitside/pull/9), and [task issues](https://github.com/ReddyR1105/circuitside/issues) | Rohan attribution verified. Jani attribution verified in [PR #10](https://github.com/ReddyR1105/circuitside/pull/10); Rohan review requested, reciprocal reviews open. |
 | Understanding of Concepts | 15 | Each owner traces a user action through UI, state, Firebase, and security, then modifies it in the live demo | Open |
 | Application and Firebase Integration | 15 | Clean-build path with Auth, Firestore, Storage, FCM, Functions, Remote Config, Analytics, and Crashlytics. Record permission, failure, and recovery behavior | Open |
 | Creativity in Problem-Solving | 10 | Drag-and-drop, real-time edits, nested trip records, and simultaneous editing. Explain decisions and show improved user outcomes | Open |

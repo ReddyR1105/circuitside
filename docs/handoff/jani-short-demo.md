@@ -4,6 +4,8 @@ This requested short version is separate from the 20–25 minute course recordin
 
 ## Current checkpoint
 
+PR: [#10](https://github.com/ReddyR1105/circuitside/pull/10), reviewer ReddyR1105 requested.
+
 First author-linked implementation commit: https://github.com/ReddyR1105/circuitside/commit/d94363fa14ed9b806bc32fad62d7d50af6ed8e0a (GitHub author: het1406; git author: Het Jani).
 
 Backend: 13/13 unit/fixture tests and 16/16 reported emulator tests passed on rerun. Seed `demo-montreal` succeeded. Two Android emulators booted (`emulator-5554`, `emulator-5556`), but CircuitSide did **not** run: local Flutter 3.35.7 includes Dart 3.9.2, whereas `pubspec.yaml` requires ^3.13.3. The second incomplete SDK is also too old. Disk space after launching devices and clearing npm's regenerable cache was about 888 MiB. No APK was built, installed or visually demonstrated in this session.

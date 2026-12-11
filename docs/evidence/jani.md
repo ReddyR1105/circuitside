@@ -6,7 +6,7 @@ Date: December 11, 2026. Work was performed with Codex on Jani's laptop. Human r
 
 **First real implementation commit:** [d94363fa14ed9b806bc32fad62d7d50af6ed8e0a](https://github.com/ReddyR1105/circuitside/commit/d94363fa14ed9b806bc32fad62d7d50af6ed8e0a). Pushed from this laptop using het1406's existing credential. Opened the public commit page and checked GitHub's commit API: author.login = het1406, author.html_url = https://github.com/het1406. Author attribution is verified; this is not a claim of cryptographic signing or human review.
 
-Branch: [`jani/1-firebase-contract`](https://github.com/ReddyR1105/circuitside/tree/jani/1-firebase-contract), based on main `35a5849e41c046e51df57070dc313e6981746e02`. Existing local changes were inspected and preserved before publication. The implementation commit contains backend code, tests, Firebase rules/configuration, Android FID metadata and AI disclosure. Documentation/evidence is published separately. PR URL and Rohan review request are recorded after PR creation below.
+Branch: [`jani/1-firebase-contract`](https://github.com/ReddyR1105/circuitside/tree/jani/1-firebase-contract), based on main `35a5849e41c046e51df57070dc313e6981746e02`. Existing local changes were inspected and preserved before publication. The implementation commit contains backend code, tests, Firebase rules/configuration, Android FID metadata and AI disclosure. Documentation/evidence is published separately. PR: [#10](https://github.com/ReddyR1105/circuitside/pull/10), opened as het1406. GitHub confirms ReddyR1105 is a requested reviewer; review completion remains pending.
 
 Coordination: [contract](https://github.com/ReddyR1105/circuitside/issues/1#issuecomment-7629793613), [full handoff](https://github.com/ReddyR1105/circuitside/issues/1#issuecomment-7629981584), [FCM follow-up](https://github.com/ReddyR1105/circuitside/issues/7#issuecomment-7631892349).
 
@@ -89,3 +89,12 @@ Published [Issue #7 update to Rohan](https://github.com/ReddyR1105/circuitside/i
 On the publication run, the existing Auth/Firestore/Functions/Storage emulators were confirmed running, the synthetic Montréal seed completed again, and 13 unit/fixture plus 16 reported emulator tests passed. Saved output is refreshed above. Two Android AVDs (Pixel_4a and Campus_Class) booted successfully as emulator-5554 and emulator-5556; both returned sys.boot_completed=1. No connected CircuitSide screen was shown: `flutter pub get` failed because local Dart 3.9.2 is below required ^3.13.3. [Actual failure output](jani-tests/flutter-build-blocker.txt). The earlier PATH-only inspection missed the installed SDK; this deeper inspection found it outside PATH, but it is incompatible. Available disk after both devices booted and npm cache cleanup was about 888 MiB, blocking a safe fresh SDK/build installation here.
 
 [90-second script and exact build/install commands](../handoff/jani-short-demo.md) distinguish the desired two-device walkthrough from actual emulator-SDK evidence. No APK filename is presented as an existing tested artifact. All-eight-service status remains in [service verification](../firebase/service-verification.md).
+
+## Published links and handoff confirmation
+
+- [PR #10](https://github.com/ReddyR1105/circuitside/pull/10): open, author het1406; requested reviewer ReddyR1105 verified via GitHub API.
+- [Backend implementation and tests](https://github.com/ReddyR1105/circuitside/commit/d94363fa14ed9b806bc32fad62d7d50af6ed8e0a): first author-linked commit.
+- [Contract, evidence and recording handoff](https://github.com/ReddyR1105/circuitside/commit/8bc01e20181016c06ca5877e0a386db124223ba2).
+- [Published handoff to Rohan](https://github.com/ReddyR1105/circuitside/issues/1#issuecomment-7638859293): branch/PR/commit links, results, exact build helper, APK/hash request and pairing checklist sent. No response or paired verification is claimed.
+
+Refreshed Firebase project inspection still showed four accessible projects and no CircuitSide/TropicaGuide name match. Intended live project must be supplied/confirmed; no unrelated project was selected. Credentials, generated passwords/invites, emulator exports and native signing material remain excluded from GitHub.
