@@ -46,3 +46,11 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Local Firebase runtime artifacts and credentials
+node_modules/
+*-debug.log*
+.firebase/
+.emulator-data/
+functions/.env*
+!functions/.env.example

@@ -1,0 +1,26 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function member(id) {
+      return signedIn() && request.auth.uid in get(/databases/$(database)/documents/trips/$(id)).data.memberIds;
+    }
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'tastes', 'templates', 'notificationToken'])
+        && request.resource.data.name is string && request.resource.data.name.size() > 0 && request.resource.data.name.size() <= 40
+        && request.resource.data.tastes is list && request.resource.data.tastes.size() <= 5
+        && (!('notificationToken' in request.resource.data) || (request.resource.data.notificationToken is string && request.resource.data.notificationToken.size() > 0 && request.resource.data.notificationToken.size() <= 2048))
+        && request.resource.data.templates is list && request.resource.data.templates.size() <= 15;
+    }
+    match /trips/{id} {
+      allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
+      match /{section}/{item} {
+        allow read: if section in ['members', 'itinerary', 'packing', 'checklists', 'days'] && member(id);
+        match /tasks/{task} { allow read: if section == 'checklists' && member(id); }
+      }
+    }
+    // All trip writes, invitation reads and operation receipts are server-only.
+  }
+}
