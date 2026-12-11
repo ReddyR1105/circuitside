@@ -1,0 +1,36 @@
+
+> test:integration
+> node --test test/*.integration.js
+
+▶ authenticated shared flow, rules, persistence, concurrency and recovery
+  ✔ unauthenticated and malformed invitations fail (2137.220416ms)
+  ✔ create and stable create retry (153.252083ms)
+  ✔ editor invite joins; reuse and expired invites fail (505.043042ms)
+  ✔ editor write reaches both live listeners and nested records (485.8725ms)
+[2026-12-11T23:31:32.730Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x38784c4b error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+[2026-12-11T23:31:32.784Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x38784c4c error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L10, false for 'update' @ L10
+  ✔ viewer and outsider denied; private profiles and server-only writes (102.979416ms)
+  ✔ independent concurrent fields merge; same field conflicts (3698.367959ms)
+  ✔ lost-response retry applies once; changed operation is rejected (77.404542ms)
+  ✔ concurrent packing fields merge and repeated completion settles (3210.142667ms)
+[2026-12-11T23:31:39.781Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x38784c4d error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L10, false for 'update' @ L10
+[2026-12-11T23:31:39.786Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x38784c4e error. Code: 7 Message: 7 PERMISSION_DENIED: 
+false for 'create' @ L10, false for 'update' @ L10
+  ✔ profile registration is bounded and private template copies stay independent (66.704833ms)
+  ✔ checklist reset/restore persists nested tasks (37.089667ms)
+  ✔ fresh sign-in reads durable state and reconnect catches missed changes (40.037375ms)
+  ✔ storage editor upload/member read; viewer write and outsider read denied (207.382667ms)
+  ✔ two simultaneous joins consume an invite exactly once (306.850375ms)
+  ✔ discovery explicitly returns fixture fallback (318.187541ms)
+  ✔ revocation denies old operation retry and clears assignments (358.818334ms)
+✔ authenticated shared flow, rules, persistence, concurrency and recovery (11998.679ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 12354.73075

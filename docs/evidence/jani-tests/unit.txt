@@ -1,0 +1,25 @@
+
+> test
+> node --test test/*.test.js
+
+✔ date, duration, timezone and money boundaries (31.987458ms)
+✔ activity timing, adjacency, locked sessions and unsupported fields (0.588ms)
+✔ viewer denied and malformed section rejected (0.141209ms)
+✔ 75-item limit, assignee checks and normalized duplicate packing (0.282958ms)
+✔ checklists enforce 25 tasks and independent copies (0.216667ms)
+✔ reorder preserves schedule and rejects invented IDs (0.428958ms)
+✔ new invitation expires in 24 hours (0.611417ms)
+✔ expiry boundary rejects equality and rejects a used invitation (0.086125ms)
+✔ notification fixture selects registered peers and sends FIDs without private trip content (1.600834ms)
+✔ notification event replay skips completed sends (0.132834ms)
+✔ notification transient failure retries only failed recipient without erasing registration (0.185875ms)
+✔ notification expired registration is removed but refreshed registration survives (0.536125ms)
+✔ notification revoked member, missing trip and malformed registration are skipped (0.14ms)
+ℹ tests 13
+ℹ suites 0
+ℹ pass 13
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 246.849125

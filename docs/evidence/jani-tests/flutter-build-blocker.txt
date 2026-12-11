@@ -1,0 +1,9 @@
+Resolving dependencies...
+The current Dart SDK version is 3.9.2.
+
+Because circuitside requires SDK version ^3.13.3, version solving failed.
+
+
+You can try the following suggestion to make the pubspec resolve:
+* Try using the Flutter SDK version: 3.50.3. 
+Failed to update packages.

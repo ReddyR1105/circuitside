@@ -26,3 +26,7 @@ The Android checkpoint runs with a labeled local trip and sample catalog. Connec
 - [AI usage log](AI_Usage_Log.md)
 
 Track implementation in the [issue board](https://github.com/ReddyR1105/circuitside/issues). Each student works from their own GitHub account and links commits, PR reviews, and test results. Keep credentials and private demo data outside the public repository.
+
+## Firebase backend checkpoint
+
+See [Firebase contract](docs/firebase/contract.md), [emulator setup](docs/firebase/setup.md), and [Jani's actual verification and remaining blockers](docs/evidence/jani.md). The connected Android release remains pending; the offline APK does not establish Firebase integration.
