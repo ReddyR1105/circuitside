@@ -7,11 +7,13 @@ Travelers will create a trip, invite friends, arrange activities around fixed ra
 ## Source, APK, and contribution evidence
 
 - [Flutter source on the default branch](https://github.com/ReddyR1105/circuitside/tree/main/lib) and [public commit history](https://github.com/ReddyR1105/circuitside/commits/main/)
-- [Tested Android offline checkpoint](https://github.com/ReddyR1105/circuitside/releases/tag/v0.1.0-offline) with its source revision and APK checksum
-- [Implementation PR #9](https://github.com/ReddyR1105/circuitside/pull/9), [Rohan contribution ledger](docs/evidence/rohan.md), and [Jani contribution ledger](docs/evidence/jani.md)
+- [Firebase Spark release and tested Android APK](https://github.com/ReddyR1105/circuitside/releases/tag/v0.1.0-firebase-spark), with the source revision and APK checksum
+- [Final presentation](https://github.com/ReddyR1105/circuitside/releases/download/v0.1.0-firebase-spark/CircuitSide_Final_Presentation.pdf)
+- [Flutter PR #9](https://github.com/ReddyR1105/circuitside/pull/9), [Firebase backend PR #10](https://github.com/ReddyR1105/circuitside/pull/10), and [Spark dashboard PR #11](https://github.com/ReddyR1105/circuitside/pull/11)
+- [Rohan contribution ledger](docs/evidence/rohan.md) and [Jani contribution ledger](docs/evidence/jani.md)
 - [Recommendation evaluation](docs/evidence/recommendation-evaluation.md) and [rubric evidence index](docs/evidence/rubric-index.md)
 
-The Android checkpoint runs with a labeled local trip and sample catalog. Connected Firebase collaboration, teammate verification, slides, and the final demo are tracked in [Issue #8](https://github.com/ReddyR1105/circuitside/issues/8). See [Android setup and verification](docs/android-client.md) for the source build.
+The Spark APK runs the seeded trip against the Firebase Emulator Suite. The shared Spark project handles the dashboard services. Follow the Firebase setup to start and seed the local backend before launching the APK. The [earlier offline checkpoint](https://github.com/ReddyR1105/circuitside/releases/tag/v0.1.0-offline) is also available. [Firebase setup](docs/firebase/setup.md)
 
 ## Project documentation
 
@@ -29,4 +31,4 @@ Track implementation in the [issue board](https://github.com/ReddyR1105/circuits
 
 ## Firebase backend checkpoint
 
-See [Firebase contract](docs/firebase/contract.md), [emulator setup](docs/firebase/setup.md), and [Jani's actual verification and remaining blockers](docs/evidence/jani.md). The connected Android release remains pending; the offline APK does not establish Firebase integration.
+Auth, Firestore, Storage, and Cloud Functions have local emulator evidence. Cloud Messaging, Remote Config, and a processed Crashlytics debug crash were verified on Spark. Analytics linking and funnel verification, complete social sign-in, and the joint presentation video remain pending. [Firebase contract](docs/firebase/contract.md) · [Jani's two-device evidence](docs/evidence/jani-demo-session.md)
