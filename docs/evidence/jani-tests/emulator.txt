@@ -1,0 +1,36 @@
+
+> test:integration
+> node --test test/*.integration.js
+
+▶ authenticated shared flow, rules, persistence, concurrency and recovery
+  ✔ unauthenticated and malformed invitations fail (445.009875ms)
+  ✔ create and stable create retry (272.733458ms)
+  ✔ editor invite joins; reuse and expired invites fail (456.245833ms)
+  ✔ editor write reaches both live listeners and nested records (270.036916ms)
+[2026-12-12T00:35:45.526Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x72efe464 error. Code: 7 Message: 7 PERMISSION_DENIED: No matching allow statements
+[2026-12-12T00:35:45.537Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x72efe465 error. Code: 7 Message: 7 PERMISSION_DENIED:
+false for 'create' @ L10, false for 'update' @ L10
+  ✔ viewer and outsider denied; private profiles and server-only writes (53.754167ms)
+  ✔ independent concurrent fields merge; same field conflicts (3201.032542ms)
+  ✔ lost-response retry applies once; changed operation is rejected (66.331334ms)
+  ✔ concurrent packing fields merge and repeated completion settles (3168.5305ms)
+[2026-12-12T00:35:52.023Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x72efe466 error. Code: 7 Message: 7 PERMISSION_DENIED:
+false for 'create' @ L10, false for 'update' @ L10
+[2026-12-12T00:35:52.030Z]  @firebase/firestore: Firestore (13.5.0): GrpcConnection RPC 'Write' stream 0x72efe467 error. Code: 7 Message: 7 PERMISSION_DENIED:
+false for 'create' @ L10, false for 'update' @ L10
+  ✔ profile registration is bounded and private template copies stay independent (96.222375ms)
+  ✔ checklist reset/restore persists nested tasks (51.03275ms)
+  ✔ fresh sign-in reads durable state and reconnect catches missed changes (50.319375ms)
+  ✔ storage editor upload/member read; viewer write and outsider read denied (188.377667ms)
+  ✔ two simultaneous joins consume an invite exactly once (219.307ms)
+  ✔ discovery explicitly returns fixture fallback (164.706125ms)
+  ✔ revocation denies old operation retry and clears assignments (169.38225ms)
+✔ authenticated shared flow, rules, persistence, concurrency and recovery (9124.879959ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9767.541167

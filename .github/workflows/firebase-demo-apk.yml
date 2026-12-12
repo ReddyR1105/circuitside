@@ -1,0 +1,47 @@
+name: Firebase emulator demo APK
+on:
+  push:
+    branches: [jani/1-firebase-contract]
+    paths:
+      - '.github/workflows/firebase-demo-apk.yml'
+      - 'scripts/build-connected-demo.sh'
+      - 'lib/**'
+      - 'android/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  emulator-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install coordinated Flutter SDK
+        shell: bash
+        run: |
+          git clone --depth 1 --branch 3.47.4 https://github.com/flutter/flutter.git "$RUNNER_TEMP/flutter"
+          echo "$RUNNER_TEMP/flutter/bin" >> "$GITHUB_PATH"
+      - name: Analyze, test and build emulator-only Android APK
+        run: sh scripts/build-connected-demo.sh
+      - name: Record build identity
+        shell: bash
+        run: |
+          mkdir -p build/demo-evidence
+          git rev-parse HEAD > build/demo-evidence/source-sha.txt
+          flutter --version > build/demo-evidence/flutter-version.txt
+          sha256sum build/app/outputs/flutter-apk/app-debug.apk > build/demo-evidence/apk-sha256.txt
+          printf '%s\n' 'demo-circuitside; host 10.0.2.2; synthetic Android-format API key; debug build; no live Firebase configuration' > build/demo-evidence/target.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: circuitside-emulator-apk-${{ github.sha }}
+          path: |
+            build/app/outputs/flutter-apk/app-debug.apk
+            build/demo-evidence/
+          if-no-files-found: error
+          retention-days: 7
