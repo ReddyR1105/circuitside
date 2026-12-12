@@ -36,3 +36,19 @@ Link only evidence that exists. An open item below means it still needs verifica
 | Real-time editing | Jani sync, Rohan UI | [Two SDK listeners](jani.md); Android pending |
 | Nested trip structures | Jani | [Nested event/task emulator reads](jani.md); review pending |
 | Simultaneous edits and merge conflicts | Jani service, Rohan feedback | [Concurrent field merge/conflict tests](jani.md); UI pending |
+
+## Open the code during recording
+
+These links open the exact source revision for the public Spark APK. Open the relevant tabs before recording. For the live changes, open the same files in your local editor so you can run the tests and restore the temporary edits.
+
+| Who and when | Open on GitHub | What to point out |
+| --- | --- | --- |
+| Rohan, slide 7, UG-03 | [Flutter loading and error state](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/lib/trip_screen.dart#L31-L63) · [Repository edit](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/lib/repository.dart#L444-L463) · [Firestore listener](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/lib/repository.dart#L212-L235) | Trace Save into the `editTrip` callable and show how returned data and snapshots update the screen. |
+| Jani, slides 8 and 18 | [Firebase edit handler](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/functions/index.js#L110-L154) · [Security rules](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/firestore.rules#L14-L25) | Show the server role check, transaction, and rules that restrict client access. |
+| Jani, slides 11–13 | [Creation trigger](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/functions/index.js#L101-L109) · [Edit notification trigger](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/functions/index.js#L263) · [Storage rules](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/storage.rules#L12-L19) | Match each trigger to a local emulator log. Show upload, download, and role behavior. |
+| Rohan, slides 14–15, TRO-U2 | [Ranker, fallback, and baseline](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/lib/recommendations.dart#L144-L238) · [Evaluation results](recommendation-evaluation.md) | Point to filters, scoring, and the missing-data fallback. Show the actual recommendation and evaluation. |
+| Jani, slides 16 and 20, UG-05 | [Two-client conflict test](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/functions/test/flow.integration.js#L300-L335) | Point to both independent fields persisting, then one success and one `functions/aborted` result for competing changes. |
+| Rohan, slide 16, live change | [Fallback message](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/lib/recommendations.dart#L148-L156) · [Missing-transit fixture](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/test/recommendations_test.dart#L120-L135) | In your editor, vary the fallback message, check case 09, and restore the change. Run `flutter test test/recommendations_test.dart`. |
+| Jani, slide 16, live change | [Invite validity policy](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/functions/invite-policy.js) · [Expiry test](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/functions/test/invite-policy.test.js#L1-L12) | In your editor, temporarily change invitation expiry and adjust the test expectation. Run `node --test functions/test/invite-policy.test.js`, explain the result, then restore both files. |
+
+Recording references are separate from code: [presentation and Android APK](https://github.com/ReddyR1105/circuitside/releases/tag/v0.1.0-firebase-spark) · [Firebase setup](../firebase/setup.md)
