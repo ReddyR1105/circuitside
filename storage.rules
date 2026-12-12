@@ -9,5 +9,13 @@ service firebase.storage {
         && request.resource != null && request.resource.size < 1024 * 1024
         && request.resource.contentType == 'application/json';
     }
+    match /trips/{id}/photo {
+      allow read: if request.auth != null && request.auth.uid in trip(id).memberIds;
+      allow write: if request.auth != null
+        && trip(id).members[request.auth.uid].role in ['owner', 'editor']
+        && request.resource != null && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType in ['image/jpeg', 'image/png', 'image/webp'];
+    }
   }
 }

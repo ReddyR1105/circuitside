@@ -15,3 +15,19 @@ Record one entry per meaningful use. Each student records their own uses and wha
 ## December 11, 2026 — Het Jani, PR #10 integration
 
 Codex compared PR #9 and #10 history, Flutter calls, Firebase handlers, rules and Android configuration. Main was already an ancestor. Codex installed the CI emulator APK, compared installed hashes, ran Flutter analysis/tests and backend checks, drove two synthetic Android sessions with ADB, inspected local Firebase data and captured [evidence](docs/evidence/jani-demo-session.md). It used authenticated local callable requests for the temporary viewer change, denied edit and role restoration. It prepared rehearsal notes and the review handoff. No live deployment, personal rehearsal by Het or paired approval by Rohan is claimed. The initial laptop SDK failed dependency resolution and the cloud project query was denied. See the linked evidence for the compatible SDK rerun and remaining service checks.
+
+## No-billing Firebase follow-up
+
+Codex prepared the trip photo flow, Storage rules, Firestore composite index, trip creation trigger, and GitHub provider entry point on a separate branch based on PR #10. Codex exercised password reset and permission checks in the Firebase emulators, checked that both Firestore triggers invoked, and installed an Android test build that uploaded and downloaded a PNG. This work did not deploy any cloud resources or verify any live dashboard behaviors. The two contributors still need to review and explain these changes before using them for the submission.
+
+## Spark dashboard follow-up
+
+Codex added a native Android dashboard configuration for live Spark services
+while keeping trip data and accounts on the emulators. Codex published a numeric
+Remote Config parameter, verified app fetches at 15 and 25 minutes, and sent
+synthetic FCM topic messages to verify foreground handling and a background
+tap back to the trip list. Codex triggered a test crash and relaunched the
+validation app. The Crashlytics dashboard showed the processed test crash and
+its Kotlin file and line. Analytics linking and funnel verification require
+separate checks. No billing change
+or paid backend deployment was made.

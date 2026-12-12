@@ -1,0 +1,11 @@
+{
+  "conditions": [],
+  "parameters": {
+    "minimum_transfer_minutes": {
+      "defaultValue": { "value": "25" },
+      "description": "Minimum one-way travel buffer for suggested trip stops.",
+      "valueType": "NUMBER"
+    }
+  },
+  "parameterGroups": {}
+}

@@ -6,6 +6,8 @@ const {
   connectAuthEmulator,
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  confirmPasswordReset,
 } = require("firebase/auth");
 const {
   getFirestore,
@@ -36,7 +38,8 @@ const {
 const { initializeApp: adminApp } = require("firebase-admin/app");
 const { getFirestore: adminDb } = require("firebase-admin/firestore");
 const { createHash, randomUUID } = require("node:crypto");
-process.env.FIRESTORE_EMULATOR_HOST = "127.0.0.1:8080";
+const portOffset = Number(process.env.CIRCUITSIDE_TEST_PORT_OFFSET || "0");
+process.env.FIRESTORE_EMULATOR_HOST = `127.0.0.1:${8080 + portOffset}`;
 const projectId = "demo-circuitside";
 const admin = adminDb(adminApp({ projectId }, "tests"));
 const apps = [];
@@ -51,13 +54,13 @@ function client(name) {
   );
   apps.push(app);
   const auth = getAuth(app);
-  connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true });
+  connectAuthEmulator(auth, `http://127.0.0.1:${9099 + portOffset}`, { disableWarnings: true });
   const db = getFirestore(app);
-  connectFirestoreEmulator(db, "127.0.0.1", 8080);
+  connectFirestoreEmulator(db, "127.0.0.1", 8080 + portOffset);
   const fn = getFunctions(app);
-  connectFunctionsEmulator(fn, "127.0.0.1", 5001);
+  connectFunctionsEmulator(fn, "127.0.0.1", 5001 + portOffset);
   const storage = getStorage(app);
-  connectStorageEmulator(storage, "127.0.0.1", 9199);
+  connectStorageEmulator(storage, "127.0.0.1", 9199 + portOffset);
   return {
     auth,
     db,
@@ -94,14 +97,14 @@ const edit = (section, before, after, opId = randomUUID()) => ({
 });
 const rejects = (promise, code) =>
   assert.rejects(promise, (e) => e.code === code);
-function seen(db, id, predicate) {
+function seen(db, id, predicate, ...path) {
   return new Promise((resolve, reject) => {
     const timeout = setTimeout(() => {
       unsubscribe();
       reject(Error("snapshot timed out"));
     }, 15000);
     const unsubscribe = onSnapshot(
-      doc(db, "trips", id),
+      doc(db, "trips", id, ...path),
       (s) => {
         if (s.exists() && predicate(s.data())) {
           clearTimeout(timeout);
@@ -136,6 +139,23 @@ test(
       }))
         await createUserWithEmailAndPassword(c.auth, email(name), password);
       const id = "trip-" + suffix;
+      await t.test("password reset changes credentials in the Auth emulator", async () => {
+        const reset = client("reset");
+        const resetEmail = email("reset");
+        const updatedPassword = "Updated-emulator-only-123!";
+        await createUserWithEmailAndPassword(reset.auth, resetEmail, password);
+        await sendPasswordResetEmail(reset.auth, resetEmail);
+        const response = await fetch(
+          `http://127.0.0.1:${9099 + portOffset}/emulator/v1/projects/${projectId}/oobCodes`,
+        );
+        assert.equal(response.ok, true);
+        const { oobCodes } = await response.json();
+        const code = oobCodes.find((entry) => entry.email === resetEmail && entry.requestType === "PASSWORD_RESET");
+        assert.ok(code?.oobCode);
+        await confirmPasswordReset(reset.auth, code.oobCode, updatedPassword);
+        await signInWithEmailAndPassword(reset.auth, resetEmail, updatedPassword);
+        assert.equal(reset.auth.currentUser.email, resetEmail);
+      });
       await t.test(
         "unauthenticated and malformed invitations fail",
         async () => {
@@ -161,6 +181,11 @@ test(
         await rejects(
           outsider.call("createTrip", { id, draft }),
           "functions/already-exists",
+        );
+        await seen(owner.db, id, (data) => data.createdAt != null, "system", "creation");
+        await rejects(
+          getDoc(doc(outsider.db, "trips", id, "system", "creation")),
+          "permission-denied",
         );
       });
       await t.test(
@@ -539,6 +564,25 @@ test(
           );
         },
       );
+      await t.test("trip photo upload and download respect membership and media type", async () => {
+        const path = `trips/${id}/photo`;
+        const png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jEsoAAAAASUVORK5CYII=";
+        const image = { contentType: "image/png" };
+        await uploadString(ref(editor.storage, path), png, "base64", image);
+        assert.deepEqual(
+          Buffer.from(await getBytes(ref(viewer.storage, path))),
+          Buffer.from(png, "base64"),
+        );
+        await rejects(
+          uploadString(ref(viewer.storage, path), png, "base64", image),
+          "storage/unauthorized",
+        );
+        await rejects(getBytes(ref(outsider.storage, path)), "storage/unauthorized");
+        await rejects(
+          uploadString(ref(editor.storage, path), "{}", "raw", { contentType: "application/json" }),
+          "storage/unauthorized",
+        );
+      });
       await t.test(
         "two simultaneous joins consume an invite exactly once",
         async () => {
