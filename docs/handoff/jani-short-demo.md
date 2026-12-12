@@ -8,7 +8,7 @@ PR: [#10](https://github.com/ReddyR1105/circuitside/pull/10), reviewer ReddyR110
 
 First author-linked implementation commit: https://github.com/ReddyR1105/circuitside/commit/d94363fa14ed9b806bc32fad62d7d50af6ed8e0a (GitHub author: het1406; git author: Het Jani).
 
-Backend: 13/13 unit/fixture tests and 16/16 reported emulator tests passed on rerun. Seed `demo-montreal` succeeded. Two Android emulators booted (`emulator-5554`, `emulator-5556`), but CircuitSide did **not** run: local Flutter 3.35.7 includes Dart 3.9.2, whereas `pubspec.yaml` requires ^3.13.3. The second incomplete SDK is also too old. Disk space after launching devices and clearing npm's regenerable cache was about 888 MiB. No APK was built, installed or visually demonstrated in this session.
+Backend: 13/13 unit/fixture tests and 16/16 reported emulator tests passed on rerun. Seed `demo-montreal` succeeded. [Both installed Android apps](../evidence/jani-demo-session.md) synced the packing change. Viewer denial and owner relaunch passed.
 
 ## Build and pair with Rohan
 
@@ -21,13 +21,15 @@ sh scripts/build-connected-demo.sh
 That runs pub get, analyzer, Flutter tests, and this exact build command:
 
 ```sh
+emulatorKey=$(printf 'AIza%035d' 0 | tr '0' 'A')
 flutter build apk --debug \
   --dart-define=FIREBASE_PROJECT_ID=demo-circuitside \
+  "--dart-define=FIREBASE_API_KEY=$emulatorKey" \
   --dart-define=FIREBASE_EMULATOR_HOST=10.0.2.2 \
   --dart-define=FIREBASE_STORAGE_BUCKET=demo-circuitside.appspot.com
 ```
 
-Expected output **if successful**: `build/app/outputs/flutter-apk/app-debug.apk`. This is an emulator-connected debug APK, not a live-production or final submission APK. The script prints source SHA and APK SHA-256 after a successful build. Actual build completion and hash are pending.
+Expected output **if successful**: `build/app/outputs/flutter-apk/app-debug.apk`. This is an emulator-connected debug APK, not a live-production or final submission APK. The script prints source SHA and APK SHA-256 after a successful build. See the linked checkpoint for the exact tested CI artifact and hash.
 
 Start the Firebase emulators and seed per [setup](../firebase/setup.md). Build on Rohan's compatible laptop if local SDK/space remain blocked; transfer the exact APK back to this laptop and verify its SHA-256 before installing the same file on both emulators:
 
@@ -42,21 +44,19 @@ Use `adb` from the Android SDK platform-tools directory if absent from PATH. And
 
 ## Timed script (rehearse to 90 seconds)
 
-Use the device version only after the build succeeds and the walkthrough is verified. Account passwords stay off-camera in ignored `.emulator-data/demo-access.json`.
+Rehearse on a fresh local trip for the invitation step. The current editor already joined. Hide the invite until consumed. Account passwords stay off-camera in ignored `.emulator-data/demo-access.json`.
 
 **0:00–0:15 — GitHub PR and author-linked commit.**
 “I'm Het Jani. My CircuitSide work is the Firebase backend: authenticated invitations, access rules and safe shared edits. This commit links to my het1406 profile. Codex assisted implementation and testing, which we disclose in our usage log.”
 
 **0:15–0:45 — Two apps, Firebase emulator mode visible.**
-“On the owner account, I open Montréal shared weekend and choose Invite editor. On the second device, editor@circuitside.example joins with that code. I add Cafe to the Plan, then rename it. The owner sees the change through Firestore's live subscription.”
+“On the owner account, I open Montréal shared weekend and choose Invite editor. On the second device, editor@circuitside.example joins with that code. The owner saves Ear protection in Lists. When the editor checks it, both phones show one of one packed. Here is the same document in Firestore.”
 
 **0:45–1:05 — Owner changes editor to viewer; test terminal shows denial and conflict.**
 “After the owner changes this account to viewer, editing is unavailable. Our direct-call test proves the backend also rejects viewer writes. Expired invitations are rejected, and incompatible simultaneous changes return a conflict rather than silently overwriting someone's work.”
 
 **1:05–1:30 — Evidence and service matrix.**
 “Thirteen unit and fixture tests and sixteen reported emulator tests pass. Auth, Firestore, Functions and Storage have emulator evidence. Notification-worker tests simulate FCM; they do not prove delivery. Live FCM, Remote Config, Analytics, Crashlytics and the exact submission APK still need their recorded checks. Rohan presents the Flutter experience and Featured AI Logic.”
-
-**If the APK remains blocked:** replace the 0:15–0:45 device segment with: “The backend sequence passes with two authenticated SDK clients against Firebase emulators. The Flutter app is currently blocked by an older local Dart SDK. This terminal evidence is not a two-device screen demonstration.” Show `docs/evidence/jani-tests/emulator.txt`; do not narrate unobserved UI success.
 
 ## Owned live code change for the longer recording
 

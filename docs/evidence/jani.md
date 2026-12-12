@@ -1,5 +1,7 @@
 # Jani’s contribution evidence
 
+**Latest checkpoint** — [Installed Android APK, source, hash, screenshots and retest](jani-demo-session.md). The owner/editor flow and viewer denial passed locally. Earlier SDK blockers below describe prior attempts. No cloud APK or paired sign-off yet.
+
 Date: December 11, 2026. Work was performed with Codex on Jani's laptop. Human review, personal test execution and oral explanation remain to be recorded; automated checks below were run by Codex.
 
 **Confirmed identity:** Het Jani, [`het1406`](https://github.com/het1406). Authenticated GitHub `/user` returns account ID 166822682; repo permissions confirm push access. Repository-local `git var GIT_AUTHOR_IDENT` now reports `Het Jani <166822682+het1406@users.noreply.github.com>`, using GitHub's ID-based noreply format for this 2024-created account. No private email is published.

@@ -1,3 +1,7 @@
+Flutter 3.35.7 • channel [user-branch] • unknown source
+Framework • revision adc9010625 (1 year, 2 months ago) • 2025-10-21 14:16:03 -0400
+Engine • hash 6b24e1b529bc46df7ff397667502719a2a8b6b72 (revision 035316565a) (13 months ago) • 2025-10-21 14:28:01.000Z
+Tools • Dart 3.9.2 • DevTools 2.48.0
 Resolving dependencies...
 The current Dart SDK version is 3.9.2.
 
@@ -5,5 +9,5 @@ Because circuitside requires SDK version ^3.13.3, version solving failed.
 
 
 You can try the following suggestion to make the pubspec resolve:
-* Try using the Flutter SDK version: 3.50.3. 
+* Try using the Flutter SDK version: 3.50.3.
 Failed to update packages.

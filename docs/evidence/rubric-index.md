@@ -1,8 +1,8 @@
 # Undergraduate rubric evidence index
 
 - **Offline checkpoint:** [v0.1.0-offline](https://github.com/ReddyR1105/circuitside/releases/tag/v0.1.0-offline)
-- **Connected release and APK:** Pending
-- **Jani backend checkpoint:** [13 unit/fixture tests and 15 emulator workflows](jani.md); [first implementation commit](https://github.com/ReddyR1105/circuitside/commit/d94363fa14ed9b806bc32fad62d7d50af6ed8e0a) author-linked to het1406. No Android/live-service claim.
+- **Connected release and APK:** [Android emulator APK and installed hashes](jani-demo-session.md). Cloud release pending.
+- **Jani backend checkpoint:** [13 unit/fixture tests and 15 emulator workflows](jani.md); [first implementation commit](https://github.com/ReddyR1105/circuitside/commit/d94363fa14ed9b806bc32fad62d7d50af6ed8e0a) author-linked to het1406. Android packing verified locally. Live services pending.
 - **Slides:** Pending
 - **Demo video:** Pending
 
@@ -15,7 +15,7 @@ Link only evidence that exists. An open item below means it still needs verifica
 | Application and Firebase Integration | 15 | Clean-build path with Auth, Firestore, Storage, FCM, Functions, Remote Config, Analytics, and Crashlytics. Record permission, failure, and recovery behavior | Open |
 | Creativity in Problem-Solving | 10 | Drag-and-drop, real-time edits, nested trip records, and simultaneous editing. Explain decisions and show improved user outcomes | Open |
 | Featured AI Logic | 15 | [In-app ranking, 12 fixtures, baseline, and fallback](recommendation-evaluation.md) | Offline verification recorded. Owner demonstration open. |
-| Reliability and Testing | 10 | [Analyzer, Flutter tests, and installed Android checkpoint](rohan.md) | Offline verification recorded. Jani emulator SDK two-account checks passed; Android two-account and live service checks open. |
+| Reliability and Testing | 10 | [Analyzer, Flutter tests, and installed Android checkpoint](rohan.md) | Offline verification recorded. Jani emulator SDK two-account checks passed; [two-device Android packing](jani-demo-session.md) passed. Live checks open. |
 | Milestones and Scope Delivery | 10 | Dated sprint evidence, scoped issues, clean-build release, tested APK, slides, and accessible video | Open |
 | Code Quality and Security | 5 | Fresh-clone setup, readable Dart and Functions, least-privilege rules, no committed secrets | Open |
 | AI Transparency and Ownership | 5 | Actual AI use, sources, accepted and rejected changes, human verification, and member explanations | Open |
