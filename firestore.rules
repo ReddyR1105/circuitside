@@ -16,6 +16,9 @@ service cloud.firestore {
     }
     match /trips/{id} {
       allow read: if signedIn() && request.auth.uid in resource.data.memberIds;
+      match /system/creation {
+        allow get: if member(id);
+      }
       match /{section}/{item} {
         allow read: if section in ['members', 'itinerary', 'packing', 'checklists', 'days'] && member(id);
         match /tasks/{task} { allow read: if section == 'checklists' && member(id); }

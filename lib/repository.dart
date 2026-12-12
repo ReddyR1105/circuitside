@@ -21,9 +21,11 @@ class CircuitRepository extends ChangeNotifier {
     this.preferences, {
     this.cloud = false,
     this.emulator = false,
+    this.dashboardDemo = false,
+    this.backendApp,
   }) {
     if (cloud) {
-      _authListener = FirebaseAuth.instance.authStateChanges().listen(_onUser);
+      _authListener = _auth.authStateChanges().listen(_onUser);
     } else if (preferences.getBool('demo-session') == true) {
       _restoreDemo();
     }
@@ -33,8 +35,21 @@ class CircuitRepository extends ChangeNotifier {
     final preferences = await SharedPreferences.getInstance();
     const project = String.fromEnvironment('FIREBASE_PROJECT_ID');
     const host = String.fromEnvironment('FIREBASE_EMULATOR_HOST');
+    const dashboard = bool.fromEnvironment('FIREBASE_DASHBOARD_DEMO');
     if (project.isEmpty) return CircuitRepository(preferences);
-    await Firebase.initializeApp(
+    if (dashboard) {
+      if (project != 'demo-circuitside' || host.isEmpty) {
+        throw StateError('The dashboard demo requires the local trip backend.');
+      }
+      final defaultApp = await Firebase.initializeApp();
+      if (defaultApp.options.projectId.startsWith('demo-')) {
+        throw StateError(
+          'The dashboard demo requires native Firebase configuration.',
+        );
+      }
+    }
+    final backendApp = await Firebase.initializeApp(
+      name: dashboard ? 'circuit-local' : null,
       options: const FirebaseOptions(
         apiKey: String.fromEnvironment(
           'FIREBASE_API_KEY',
@@ -53,11 +68,17 @@ class CircuitRepository extends ChangeNotifier {
       ),
     );
     if (host.isNotEmpty) {
-      await FirebaseAuth.instance.useAuthEmulator(host, 9099);
-      FirebaseFirestore.instance.useFirestoreEmulator(host, 8080);
-      FirebaseFunctions.instance.useFunctionsEmulator(host, 5001);
-      await FirebaseStorage.instance.useStorageEmulator(host, 9199);
-    } else {
+      const offset = int.fromEnvironment('FIREBASE_EMULATOR_PORT_OFFSET');
+      await FirebaseAuth.instanceFor(app: backendApp)
+          .useAuthEmulator(host, 9099 + offset);
+      FirebaseFirestore.instanceFor(app: backendApp)
+          .useFirestoreEmulator(host, 8080 + offset);
+      FirebaseFunctions.instanceFor(app: backendApp)
+          .useFunctionsEmulator(host, 5001 + offset);
+      await FirebaseStorage.instanceFor(app: backendApp)
+          .useStorageEmulator(host, 9199 + offset);
+    }
+    if (host.isEmpty || dashboard) {
       FlutterError.onError =
           FirebaseCrashlytics.instance.recordFlutterFatalError;
     }
@@ -65,15 +86,31 @@ class CircuitRepository extends ChangeNotifier {
       preferences,
       cloud: true,
       emulator: host.isNotEmpty,
+      dashboardDemo: dashboard,
+      backendApp: backendApp,
     );
-    if (!repository.emulator) unawaited(repository._configureRemote());
+    if (repository._cloudDashboards) {
+      unawaited(
+        repository.refreshRemoteConfig().catchError(repository._record),
+      );
+    }
     return repository;
   }
 
   final SharedPreferences preferences;
-  final bool cloud, emulator;
+  final bool cloud, emulator, dashboardDemo;
+  final FirebaseApp? backendApp;
+  FirebaseAuth get _auth => FirebaseAuth.instanceFor(app: backendApp!);
+  FirebaseFirestore get _firestore =>
+      FirebaseFirestore.instanceFor(app: backendApp!);
+  FirebaseFunctions get _functions =>
+      FirebaseFunctions.instanceFor(app: backendApp!);
+  FirebaseStorage get _storage => FirebaseStorage.instanceFor(app: backendApp!);
+  bool get _cloudDashboards => cloud && (!emulator || dashboardDemo);
   String get mode => _local
       ? 'Offline demo'
+      : dashboardDemo
+      ? 'Local trips • live Firebase dashboards'
       : emulator
       ? 'Firebase emulator'
       : 'Firebase';
@@ -94,26 +131,24 @@ class CircuitRepository extends ChangeNotifier {
 
   static const _demoUser = 'demo-traveler';
 
-  Future<void> _configureRemote() async {
-    try {
-      final config = FirebaseRemoteConfig.instance;
-      await config.setDefaults({'minimum_transfer_minutes': 0});
-      await config.setConfigSettings(
-        RemoteConfigSettings(
-          fetchTimeout: const Duration(seconds: 8),
-          minimumFetchInterval: const Duration(hours: 1),
-        ),
-      );
-      await config.fetchAndActivate();
-      minTransfer = config.getInt('minimum_transfer_minutes').clamp(0, 90);
-      notifyListeners();
-    } catch (error) {
-      await _record(error);
-    }
+  Future<void> refreshRemoteConfig() async {
+    final config = FirebaseRemoteConfig.instance;
+    await config.setDefaults({'minimum_transfer_minutes': 0});
+    await config.setConfigSettings(
+      RemoteConfigSettings(
+        fetchTimeout: const Duration(seconds: 8),
+        minimumFetchInterval: dashboardDemo
+            ? Duration.zero
+            : const Duration(hours: 1),
+      ),
+    );
+    await config.fetchAndActivate();
+    minTransfer = config.getInt('minimum_transfer_minutes').clamp(0, 90);
+    notifyListeners();
   }
 
   Future<void> _record(Object error) async {
-    if (!_local && !emulator) {
+    if (_cloudDashboards) {
       try {
         await FirebaseCrashlytics.instance.recordError(
           error,
@@ -127,7 +162,7 @@ class CircuitRepository extends ChangeNotifier {
 
   Future<Record> _call(String name, Record data) async {
     try {
-      final result = await FirebaseFunctions.instance
+      final result = await _functions
           .httpsCallable(
             name,
             options: HttpsCallableOptions(timeout: const Duration(seconds: 12)),
@@ -163,7 +198,7 @@ class CircuitRepository extends ChangeNotifier {
     syncError = null;
     loadingTrips = user != null;
     if (user != null) {
-      final firestore = FirebaseFirestore.instance;
+      final firestore = _firestore;
       _profileListener = firestore
           .collection('users')
           .doc(user.uid)
@@ -181,6 +216,7 @@ class CircuitRepository extends ChangeNotifier {
       _tripListener = firestore
           .collection('trips')
           .where('memberIds', arrayContains: user.uid)
+          .orderBy('start')
           .snapshots(includeMetadataChanges: true)
           .listen(
             (snapshot) {
@@ -189,7 +225,7 @@ class CircuitRepository extends ChangeNotifier {
               syncError = null;
               trips = [
                 for (final doc in snapshot.docs) Trip(doc.id, doc.data()),
-              ]..sort((a, b) => a.start.compareTo(b.start));
+              ];
               notifyListeners();
             },
             onError: (Object error) {
@@ -217,23 +253,22 @@ class CircuitRepository extends ChangeNotifier {
     }
     try {
       if (name == null) {
-        await FirebaseAuth.instance.signInWithEmailAndPassword(
+        await _auth.signInWithEmailAndPassword(
           email: address,
           password: password,
         );
       } else {
         final display = _checkedName(name);
-        final credential = await FirebaseAuth.instance
-            .createUserWithEmailAndPassword(email: address, password: password);
+        final credential = await _auth.createUserWithEmailAndPassword(
+          email: address,
+          password: password,
+        );
         await credential.user!.updateDisplayName(display);
-        await FirebaseFirestore.instance
-            .collection('users')
-            .doc(credential.user!.uid)
-            .set({
-              'name': display,
-              'tastes': ['Motorsport'],
-              'templates': <Record>[],
-            });
+        await _firestore.collection('users').doc(credential.user!.uid).set({
+          'name': display,
+          'tastes': ['Motorsport'],
+          'templates': <Record>[],
+        });
       }
     } on FirebaseAuthException catch (error) {
       throw PlanException(switch (error.code) {
@@ -249,12 +284,41 @@ class CircuitRepository extends ChangeNotifier {
     if (!cloud) {
       throw const PlanException('Password reset needs a Firebase build.');
     }
-    await FirebaseAuth.instance.sendPasswordResetEmail(email: email.trim());
+    await _auth.sendPasswordResetEmail(email: email.trim());
+  }
+
+  bool get supportsGitHub =>
+      cloud &&
+      (kIsWeb ||
+          defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS);
+
+  Future<void> signInWithGitHub() async {
+    final auth = _auth;
+    final provider = GithubAuthProvider();
+    final credential = kIsWeb
+        ? await auth.signInWithPopup(provider)
+        : await auth.signInWithProvider(provider);
+    final user = credential.user;
+    if (user == null) return;
+    final firestore = _firestore;
+    final profile = firestore.collection('users').doc(user.uid);
+    await firestore.runTransaction((transaction) async {
+      if ((await transaction.get(profile)).exists) return;
+      final suppliedName = (user.displayName ?? '').trim();
+      transaction.set(profile, {
+        'name': suppliedName.isEmpty
+            ? 'Traveler'
+            : String.fromCharCodes(suppliedName.runes.take(40)),
+        'tastes': ['Motorsport'],
+        'templates': <Record>[],
+      });
+    });
   }
 
   Future<void> startDemo() async {
     demo = true;
-    if (cloud) await FirebaseAuth.instance.signOut();
+    if (cloud) await _auth.signOut();
     await preferences.setBool('demo-session', true);
     _restoreDemo();
     if (trips.isEmpty && !preferences.containsKey('demo-trips')) {
@@ -312,7 +376,7 @@ class CircuitRepository extends ChangeNotifier {
       templates = [];
       notifyListeners();
     } else {
-      await FirebaseAuth.instance.signOut();
+      await _auth.signOut();
     }
   }
 
@@ -322,8 +386,8 @@ class CircuitRepository extends ChangeNotifier {
       await preferences.setString('demo-name', validName);
       await preferences.setStringList('demo-tastes', choices.toList());
     } else {
-      await FirebaseAuth.instance.currentUser?.updateDisplayName(validName);
-      await FirebaseFirestore.instance.collection('users').doc(uid).set({
+      await _auth.currentUser?.updateDisplayName(validName);
+      await _firestore.collection('users').doc(uid).set({
         'name': validName,
         'tastes': choices.toList(),
       }, SetOptions(merge: true));
@@ -341,7 +405,7 @@ class CircuitRepository extends ChangeNotifier {
     if (_local) {
       await preferences.setString('demo-templates', jsonEncode(next));
     } else {
-      await FirebaseFirestore.instance.collection('users').doc(uid).update({
+      await _firestore.collection('users').doc(uid).update({
         'templates': FieldValue.arrayUnion([template]),
       });
     }
@@ -476,7 +540,7 @@ class CircuitRepository extends ChangeNotifier {
         }),
       ),
     );
-    await FirebaseStorage.instance
+    await _storage
         .ref('trips/${trip.id}/itinerary.json')
         .putData(bytes, SettableMetadata(contentType: 'application/json'));
   }
@@ -485,14 +549,33 @@ class CircuitRepository extends ChangeNotifier {
     if (_local) {
       throw const PlanException('Shared snapshots require Firebase Storage.');
     }
-    final data = await FirebaseStorage.instance
+    final data = await _storage
         .ref('trips/${trip.id}/itinerary.json')
         .getData();
     return records(record(jsonDecode(utf8.decode(data!)))['itinerary']).length;
   }
 
+  static const tripPhotoLimit = 5 * 1024 * 1024;
+
+  UploadTask uploadTripPhoto(Trip trip, Uint8List bytes, String contentType) {
+    return _storage
+        .ref('trips/${trip.id}/photo')
+        .putData(bytes, SettableMetadata(contentType: contentType));
+  }
+
+  Future<Uint8List?> downloadTripPhoto(Trip trip) async {
+    try {
+      return await _storage
+          .ref('trips/${trip.id}/photo')
+          .getData(tripPhotoLimit);
+    } on FirebaseException catch (error) {
+      if (error.code == 'object-not-found') return null;
+      rethrow;
+    }
+  }
+
   Future<void> enableNotifications() async {
-    if (_local || emulator) {
+    if (_local || !_cloudDashboards) {
       throw const PlanException(
         'Push notifications need the cloud Android build.',
       );
@@ -513,18 +596,28 @@ class CircuitRepository extends ChangeNotifier {
           },
         );
     final token = registration.first as String;
-    await FirebaseFirestore.instance.collection('users').doc(uid).set({
+    if (dashboardDemo) {
+      await messaging.subscribeToTopic('circuitside-demo');
+      return;
+    }
+    await _firestore.collection('users').doc(uid).set({
       'notificationToken': token,
     }, SetOptions(merge: true));
   }
 
   Future<void> track(String event) async {
-    if (!_local && !emulator) {
+    if (!_local && _cloudDashboards) {
       try {
         await FirebaseAnalytics.instance.logEvent(name: event);
       } catch (error) {
         await _record(error);
       }
+    }
+  }
+
+  void crashForDashboardTest() {
+    if (dashboardDemo && kDebugMode) {
+      FirebaseCrashlytics.instance.crash();
     }
   }
 

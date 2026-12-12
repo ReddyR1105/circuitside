@@ -3,6 +3,8 @@ import 'dart:math';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:mime/mime.dart';
 
 import 'forms.dart';
 import 'list_screen.dart';
@@ -123,7 +125,13 @@ class _TripScreenState extends State<TripScreen> {
           repository: repository,
           editable: canEdit,
           onAdd: (suggestion) async {
-            await edit(trip, Edit('itinerary', after: suggestion.toEvent(day)));
+            await run(() async {
+              await repository.editTrip(
+                trip,
+                Edit('itinerary', after: suggestion.toEvent(day)),
+              );
+              await repository.track('suggestion_saved');
+            }, success: 'Saved');
           },
         ),
       };
@@ -415,8 +423,163 @@ class _Overview extends StatelessWidget {
               ],
             ),
           ),
+          const SizedBox(height: 12),
+          _TripPhotoPanel(
+            repository: repository,
+            trip: trip,
+            editable: editable,
+          ),
         ],
       ],
+    );
+  }
+}
+
+class _TripPhotoPanel extends StatefulWidget {
+  const _TripPhotoPanel({
+    required this.repository,
+    required this.trip,
+    required this.editable,
+  });
+
+  final CircuitRepository repository;
+  final Trip trip;
+  final bool editable;
+
+  @override
+  State<_TripPhotoPanel> createState() => _TripPhotoPanelState();
+}
+
+class _TripPhotoPanelState extends State<_TripPhotoPanel> {
+  Uint8List? photo;
+  String? status;
+  bool busy = false;
+  double? progress;
+
+  Future<void> upload() async {
+    setState(() {
+      busy = true;
+      status = null;
+    });
+    try {
+      final selected = await ImagePicker().pickImage(
+        source: ImageSource.gallery,
+        requestFullMetadata: false,
+      );
+      if (selected == null || !mounted) return;
+      final length = await selected.length();
+      if (length == 0 || length > CircuitRepository.tripPhotoLimit) {
+        throw const PlanException('Choose a photo between 1 byte and 5 MiB.');
+      }
+      final bytes = await selected.readAsBytes();
+      final type = lookupMimeType('', headerBytes: bytes);
+      if (type != 'image/jpeg' && type != 'image/png' && type != 'image/webp') {
+        throw const PlanException('Choose a JPEG, PNG, or WebP photo.');
+      }
+      if (!mounted) return;
+      setState(() => progress = 0);
+      final upload = widget.repository.uploadTripPhoto(
+        widget.trip,
+        bytes,
+        type!,
+      );
+      final subscription = upload.snapshotEvents.listen((snapshot) {
+        if (mounted && snapshot.totalBytes > 0) {
+          setState(
+            () => progress = snapshot.bytesTransferred / snapshot.totalBytes,
+          );
+        }
+      }, onError: (Object _) {});
+      try {
+        await upload;
+      } finally {
+        await subscription.cancel();
+      }
+      if (mounted) {
+        setState(() {
+          photo = bytes;
+          status = 'Photo uploaded.';
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          status = error is PlanException ? error.toString() : 'Could not upload the photo. Check your connection and trip access.';
+        });
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          busy = false;
+          progress = null;
+        });
+      }
+    }
+  }
+
+  Future<void> download() async {
+    setState(() {
+      busy = true;
+      status = 'Downloading photo…';
+    });
+    try {
+      final bytes = await widget.repository.downloadTripPhoto(widget.trip);
+      if (mounted) {
+        setState(() {
+          photo = bytes;
+          status = bytes == null ? 'No shared photo yet.' : 'Photo downloaded.';
+        });
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => status = 'Could not download the photo. Try again.');
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bytes = photo;
+    final fraction = progress;
+    return Panel(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Trip photo', style: Theme.of(context).textTheme.titleLarge),
+          if (bytes != null)
+            Image.memory(
+              bytes,
+              height: 160,
+              fit: BoxFit.contain,
+              errorBuilder: (_, _, _) =>
+                  const Text('Unable to display this photo.'),
+            ),
+          if (fraction != null) ...[
+            LinearProgressIndicator(
+              value: fraction,
+              semanticsLabel: 'Trip photo upload progress',
+            ),
+            Text('Uploading ${(fraction * 100).round()}%'),
+          ],
+          if (status != null) Text(status!),
+          Wrap(
+            spacing: 12,
+            children: [
+              if (widget.editable)
+                TextButton(
+                  onPressed: busy ? null : upload,
+                  child: const Text('Upload photo'),
+                ),
+              TextButton(
+                onPressed: busy ? null : download,
+                child: const Text('Download photo'),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1096,6 +1259,7 @@ class _SuggestionsState extends State<_Suggestions> {
                 '${(choice.preference * 100).round()}% preference match',
             onTap: widget.editable
                 ? () async {
+                    unawaited(widget.repository.track('suggestion_preview'));
                     final accepted = await confirm(
                       context,
                       'Add ${choice.activity.name} on ${widget.day} at ${clockLabel(choice.start)}?',

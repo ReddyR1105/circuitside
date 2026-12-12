@@ -1,3 +1,7 @@
+import 'dart:async';
+
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'forms.dart';
@@ -6,20 +10,78 @@ import 'repository.dart';
 import 'theme.dart';
 import 'trip_screen.dart';
 
-class CircuitSide extends StatelessWidget {
+class CircuitSide extends StatefulWidget {
   const CircuitSide({super.key, required this.repository});
   final CircuitRepository repository;
+
+  @override
+  State<CircuitSide> createState() => _CircuitSideState();
+}
+
+class _CircuitSideState extends State<CircuitSide> {
+  final navigation = GlobalKey<NavigatorState>();
+  final messages = GlobalKey<ScaffoldMessengerState>();
+  StreamSubscription<RemoteMessage>? foreground;
+  StreamSubscription<RemoteMessage>? opened;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.repository.dashboardDemo) return;
+    foreground = FirebaseMessaging.onMessage.listen((message) {
+      final title = message.notification?.title ?? message.data['title'];
+      messages.currentState?.showSnackBar(
+        SnackBar(
+          content: Text(title is String ? title : 'CircuitSide notification'),
+          action: message.data['link'] == 'circuitside://trips'
+              ? SnackBarAction(
+                  label: 'Open trips',
+                  onPressed: () => openMessage(message),
+                )
+              : null,
+        ),
+      );
+    });
+    opened = FirebaseMessaging.onMessageOpenedApp.listen(openMessage);
+    unawaited(
+      FirebaseMessaging.instance
+          .getInitialMessage()
+          .then((message) {
+            if (message != null && mounted) {
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted) openMessage(message);
+              });
+            }
+          })
+          .catchError((Object _) {}),
+    );
+  }
+
+  void openMessage(RemoteMessage message) {
+    if (message.data['link'] == 'circuitside://trips') {
+      navigation.currentState?.popUntil((route) => route.isFirst);
+    }
+  }
+
+  @override
+  void dispose() {
+    foreground?.cancel();
+    opened?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) => MaterialApp(
     title: 'CircuitSide',
     debugShowCheckedModeBanner: false,
     theme: circuitTheme(),
+    navigatorKey: navigation,
+    scaffoldMessengerKey: messages,
     home: ListenableBuilder(
-      listenable: repository,
-      builder: (context, _) => repository.uid == null
-          ? _Welcome(repository: repository)
-          : Dashboard(repository: repository),
+      listenable: widget.repository,
+      builder: (context, _) => widget.repository.uid == null
+          ? _Welcome(repository: widget.repository)
+          : Dashboard(repository: widget.repository),
     ),
   );
 }
@@ -136,7 +198,9 @@ class _WelcomeState extends State<_Welcome> {
                               if (context.mounted) {
                                 tell(
                                   context,
-                                  'Check your inbox for reset instructions.',
+                                  widget.repository.emulator
+                                      ? 'Open the reset link in the local Authentication emulator log.'
+                                      : 'Check your inbox for reset instructions.',
                                 );
                               }
                             }),
@@ -144,6 +208,17 @@ class _WelcomeState extends State<_Welcome> {
                     ),
                   ],
                 ),
+                if (widget.repository.supportsGitHub)
+                  OutlinedButton(
+                    onPressed: busy
+                        ? null
+                        : () => run(widget.repository.signInWithGitHub),
+                    child: Text(
+                      widget.repository.emulator
+                          ? 'Continue with GitHub (emulator)'
+                          : 'Continue with GitHub',
+                    ),
+                  ),
               ],
               FilledButton.icon(
                 onPressed: busy ? null : () => run(widget.repository.startDemo),
@@ -512,11 +587,44 @@ class _ProfileState extends State<_Profile> {
               ? null
               : () => perform(
                   widget.repository.enableNotifications,
-                  'Trip notifications enabled.',
+                  widget.repository.dashboardDemo
+                      ? 'Subscribed to circuitside-demo.'
+                      : 'Trip notifications enabled.',
                 ),
           icon: const Icon(Icons.notifications_outlined),
           label: const Text('Enable notifications'),
         ),
+        if (widget.repository.dashboardDemo) ...[
+          OutlinedButton(
+            onPressed: busy
+                ? null
+                : () => perform(() async {
+                    await widget.repository.refreshRemoteConfig();
+                    if (context.mounted) {
+                      tell(
+                        context,
+                        'Minimum transfer: ${widget.repository.minTransfer} minutes.',
+                      );
+                    }
+                  }, ''),
+            child: const Text('Fetch Firebase Remote Config'),
+          ),
+          if (kDebugMode)
+            OutlinedButton(
+              onPressed: busy
+                  ? null
+                  : () async {
+                      final accepted = await confirm(
+                        context,
+                        'Force a test crash and close the app?',
+                      );
+                      if (accepted && context.mounted) {
+                        widget.repository.crashForDashboardTest();
+                      }
+                    },
+              child: const Text('Force test crash'),
+            ),
+        ],
         TextButton(
           onPressed: busy
               ? null

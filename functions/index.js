@@ -2,6 +2,7 @@
 const { initializeApp } = require("firebase-admin/app");
 const { getFirestore } = require("firebase-admin/firestore");
 const { onCall } = require("firebase-functions/v2/https");
+const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { randomBytes, createHash } = require("node:crypto");
 const { isDeepStrictEqual: same } = require("node:util");
 const d = require("./domain");
@@ -97,6 +98,15 @@ exports.createTrip = callable(async (data, auth) => {
     return { trip: proposed };
   });
 });
+exports.recordTripCreation = onDocumentCreated(
+  { document: "trips/{tripId}", region: "us-central1", maxInstances: 3 },
+  async (event) => {
+    if (!event.data) return;
+    await event.data.ref.collection("system").doc("creation").set({
+      createdAt: event.data.createTime,
+    });
+  },
+);
 exports.editTrip = callable(async (data, auth) => {
   d.fields(data, ["id", "edit"]);
   d.fields(data.edit, ["section", "before", "after", "opId"]);
@@ -243,7 +253,6 @@ exports.discover = callable(async (data, auth) => {
 
 // Push is deliberately opt-in until the connected build and live project are ready.
 // The client field notificationToken contains the FID returned by onRegistered.
-const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { defineBoolean } = require("firebase-functions/params");
 const { getMessaging } = require("firebase-admin/messaging");
 const { FieldValue } = require("firebase-admin/firestore");

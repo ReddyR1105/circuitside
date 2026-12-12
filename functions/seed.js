@@ -5,10 +5,14 @@ const { getAuth } = require("firebase-admin/auth");
 const { getFirestore } = require("firebase-admin/firestore");
 const { randomBytes } = require("node:crypto");
 const { writeFileSync, mkdirSync } = require("node:fs");
+const offset = Number(process.env.CIRCUITSIDE_TEST_PORT_OFFSET || "0");
+const authHost = `127.0.0.1:${9099 + offset}`;
+const firestoreHost = `127.0.0.1:${8080 + offset}`;
 if (
+  !Number.isInteger(offset) || offset < 0 || offset > 50000 ||
   process.env.GCLOUD_PROJECT !== "demo-circuitside" ||
-  process.env.FIREBASE_AUTH_EMULATOR_HOST !== "127.0.0.1:9099" ||
-  process.env.FIRESTORE_EMULATOR_HOST !== "127.0.0.1:8080"
+  process.env.FIREBASE_AUTH_EMULATOR_HOST !== authHost ||
+  process.env.FIRESTORE_EMULATOR_HOST !== firestoreHost
 )
   throw Error("Seed requires explicit local demo emulator environment.");
 initializeApp({ projectId: "demo-circuitside" });
@@ -38,7 +42,7 @@ initializeApp({ projectId: "demo-circuitside" });
   }
   const owner = accounts[0];
   const login = await fetch(
-    "http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-key",
+    `http://${authHost}/identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=demo-key`,
     {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -49,7 +53,7 @@ initializeApp({ projectId: "demo-circuitside" });
   if (!idToken) throw Error("Demo login failed.");
   async function call(name, data) {
     const r = await fetch(
-      `http://127.0.0.1:5001/demo-circuitside/us-central1/${name}`,
+      `http://127.0.0.1:${5001 + offset}/demo-circuitside/us-central1/${name}`,
       {
         method: "POST",
         headers: {

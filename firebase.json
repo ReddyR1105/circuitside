@@ -2,8 +2,9 @@
   "functions": [
     { "source": "functions", "codebase": "default", "runtime": "nodejs24" }
   ],
-  "firestore": { "rules": "firestore.rules" },
+  "firestore": { "rules": "firestore.rules", "indexes": "firestore.indexes.json" },
   "storage": { "rules": "storage.rules" },
+  "remoteconfig": { "template": "remoteconfig.template.json" },
   "emulators": {
     "auth": { "port": 9099 },
     "firestore": { "port": 8080 },
