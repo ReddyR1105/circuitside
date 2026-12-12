@@ -2,7 +2,7 @@
 
 **One recording · both presenters · target 24:30.** Open this file in a side window. Brackets are screen actions. Read or adapt each line while showing the corresponding evidence. Record slides 1–17. Slides 18–34 are reference evidence.
 
-Before recording, install the APK from the public `v0.1.0-firebase-spark` release on Jani’s Mac emulators. Start and seed the local backend from that tag. The older two-device rehearsal and the earlier short MP4 use older builds.
+**Recording setup:** Rohan runs CircuitSide, the slides, the code, and Firebase on his Windows laptop. Jani records the shared Windows screen and both speakers’ audio from his Mac. Do a 10-second test recording and play it back before starting. Keep the app, Chrome, and the emulator logs on the screen being shared. If you run locally on a different laptop, install the public `v0.1.0-firebase-spark` APK and start and seed the matching backend from that tag. The older two-device rehearsal and the earlier short MP4 use older builds.
 
 Open the [public code links for recording](https://github.com/ReddyR1105/circuitside/blob/main/docs/evidence/rubric-index.md#open-the-code-during-recording) in Chrome on the recording laptop. Use the links to show the code. Open the matching files in your local editor for the two temporary changes, run the tests, and restore the edits afterward.
 
@@ -38,7 +38,7 @@ Open the [public code links for recording](https://github.com/ReddyR1105/circuit
 
 **Jani:** “This build is running against the local Firebase Emulator Suite. We can see the signed-in demo account, the packing item in `trips/demo-montreal`, and the edit in the Functions log.”
 
-[Show the app write, the Firestore field, and the callable log in the [local Emulator Suite](http://127.0.0.1:4000) on the Mac running Firebase. Slide 23 has backup screenshots. In the APK, open **Trip photo**, upload an image, and download it after reopening. Slide 30 has validation screenshots. Show local logs for the [trip creation trigger](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/functions/index.js#L101-L109) and [edit notification trigger](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/functions/index.js#L263). External push is disabled in the emulator.]
+[Show the app write, the Firestore field, and the callable log in the [local Emulator Suite](http://127.0.0.1:4000) on Rohan’s laptop. Slide 23 has backup screenshots. The photo permissions and both trigger demonstrations require the updated backend from the release tag. On that backend, open **Trip photo**, upload an image, and download it after reopening. Slide 30 has validation screenshots. Show local logs for the [trip creation trigger](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/functions/index.js#L101-L109) and [edit notification trigger](https://github.com/ReddyR1105/circuitside/blob/v0.1.0-firebase-spark/functions/index.js#L263). External push is disabled in the emulator.]
 
 **Jani:** “The local build also passed a test that reset a synthetic account’s password, then signed in with the new password. On the Spark dashboard build we received a live topic notification, followed the link back to trips, changed the Remote Config travel buffer from 15 to 25 minutes, and saw our forced crash in the Crashlytics console. The Analytics funnel still needs verification. The GitHub provider browser opened, and a complete social sign-in still needs verification.”
 
