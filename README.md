@@ -31,4 +31,4 @@ Track implementation in the [issue board](https://github.com/ReddyR1105/circuits
 
 ## Firebase backend checkpoint
 
-Auth, Firestore, Storage, and Cloud Functions have local emulator evidence. Cloud Messaging, Remote Config, and a processed Crashlytics debug crash were verified on Spark. Analytics linking and funnel verification, complete social sign-in, and the joint presentation video remain pending. [Firebase contract](docs/firebase/contract.md) · [Jani's two-device evidence](docs/evidence/jani-demo-session.md)
+Auth, Firestore, Storage, and Cloud Functions have local emulator evidence. Android mock GitHub sign-in returned to the trip list, and the emulator recorded the GitHub provider and a saved profile for a synthetic identity. Cloud Messaging, Remote Config, and a processed Crashlytics debug crash were verified on Spark. Analytics linking and funnel verification and the hosted presentation video link remain pending. [Firebase contract](docs/firebase/contract.md) · [Jani's two-device evidence](docs/evidence/jani-demo-session.md)
