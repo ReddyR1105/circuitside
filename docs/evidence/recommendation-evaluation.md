@@ -2,6 +2,8 @@
 
 The Flutter recommender filters by remaining budget, opening hours, known travel times, and calendar conflicts. It then scores eligible activities on preference, cost, time slack, and travel. The comparison baseline sorts by cost and a stable ID after basic budget and duration filtering. The baseline starts at the later of the window opening or the activity opening and does not check conflicts, availability, or travel buffers.
 
+Ranking runs in Flutter using the sample catalog, the active trip constraints and the preferences available to the app. The ranker sends no prompt or itinerary to an external model. Connected user profiles and group trips still use their Firebase access controls. The Spark build logs the create, preview and save event names without attaching the itinerary or preference values as event parameters. The evaluation uses synthetic fixtures.
+
 Run the 12 synthetic Montréal fixtures and the metrics calculation with:
 
 ```text

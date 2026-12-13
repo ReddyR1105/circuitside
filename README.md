@@ -7,8 +7,8 @@ Travelers will create a trip, invite friends, arrange activities around fixed ra
 ## Source, APK, and contribution evidence
 
 - [Flutter source on the default branch](https://github.com/ReddyR1105/circuitside/tree/main/lib) and [public commit history](https://github.com/ReddyR1105/circuitside/commits/main/)
-- [Firebase Spark release and tested Android APK](https://github.com/ReddyR1105/circuitside/releases/tag/v0.1.0-firebase-spark), with the source revision and APK checksum
-- [Final presentation](https://github.com/ReddyR1105/circuitside/releases/download/v0.1.0-firebase-spark/CircuitSide_Final_Presentation.pdf)
+- [Tested Android APK](https://github.com/ReddyR1105/circuitside/releases/download/v0.1.0-firebase-spark/CircuitSide_Spark_Dashboard_Emulator.apk) and [release notes with source revision and checksum](https://github.com/ReddyR1105/circuitside/releases/tag/v0.1.0-firebase-spark)
+- [Final presentation PowerPoint](https://github.com/ReddyR1105/circuitside/releases/download/v0.1.0-firebase-spark/CircuitSide_Presentation.pptx) and [PDF copy](https://github.com/ReddyR1105/circuitside/releases/download/v0.1.0-firebase-spark/CircuitSide_Final_Presentation.pdf)
 - [Flutter PR #9](https://github.com/ReddyR1105/circuitside/pull/9), [Firebase backend PR #10](https://github.com/ReddyR1105/circuitside/pull/10), and [Spark dashboard PR #11](https://github.com/ReddyR1105/circuitside/pull/11)
 - [Rohan contribution ledger](docs/evidence/rohan.md) and [Jani contribution ledger](docs/evidence/jani.md)
 - [Recommendation evaluation](docs/evidence/recommendation-evaluation.md) and [rubric evidence index](docs/evidence/rubric-index.md)
